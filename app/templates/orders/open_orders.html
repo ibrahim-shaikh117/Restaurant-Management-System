@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Open Orders | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        <h1 class="text-2xl font-bold text-stone-800">Open Orders</h1>
+        {% include "_flash.html" %}
+
+        <section class="bg-white rounded-2xl shadow p-5">
+            {% if orders %}
+            <table class="w-full text-sm text-left">
+                <thead class="text-stone-500 border-b border-stone-200">
+                    <tr>
+                        <th class="py-2 font-medium">Table</th>
+                        <th class="py-2 font-medium">Waiter</th>
+                        <th class="py-2 font-medium">Items</th>
+                        <th class="py-2 font-medium">Subtotal</th>
+                        <th class="py-2 font-medium">Opened</th>
+                        <th class="py-2"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    {% for o in orders %}
+                    <tr>
+                        <td class="py-3 font-medium text-stone-800">{{ o.table_number }}</td>
+                        <td class="py-3 text-stone-600">{{ o.waiter_name or '-' }}</td>
+                        <td class="py-3 text-stone-600">{{ o.item_count }}</td>
+                        <td class="py-3 text-stone-800">₹{{ "%.2f"|format(o.subtotal) }}</td>
+                        <td class="py-3 text-stone-500">{{ o.created_at.strftime('%I:%M %p') }}</td>
+                        <td class="py-3 text-right">
+                            <a href="{{ url_for('orders.order_page', order_id=o.id) }}"
+                                class="text-amber-700 hover:text-amber-900 font-medium">View</a>
+                        </td>
+                                    <td class="py-3 text-right whitespace-nowrap">
+                                        <a href="{{ url_for('billing.new_bill', order_id=o.id) }}"
+                                            class="text-green-700 hover:text-green-900 font-medium">Bill</a>
+                                    </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-center text-stone-400 py-8">No open orders right now.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+
+</html>

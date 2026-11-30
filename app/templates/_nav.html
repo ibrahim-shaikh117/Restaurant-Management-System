@@ -1,0 +1,31 @@
+<nav class="bg-stone-900 text-white">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-6">
+      <span class="font-bold">🍽️ Restaurant Manager</span>
+      {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('dashboard.home') }}" class="text-sm text-stone-300 hover:text-white">Dashboard</a>
+        <a href="{{ url_for('orders.open_list') }}" class="text-sm text-stone-300 hover:text-white">Orders</a>
+        <a href="{{ url_for('billing.bills') }}" class="text-sm text-stone-300 hover:text-white">Bills</a>
+        <a href="{{ url_for('suppliers.home') }}" class="text-sm text-stone-300 hover:text-white">Suppliers</a>
+        <a href="{{ url_for('menu.manage') }}" class="text-sm text-stone-300 hover:text-white">Menu</a>
+        <a href="{{ url_for('orders.tables') }}" class="text-sm text-stone-300 hover:text-white">Tables</a>
+        <a href="{{ url_for('auth.staff') }}" class="text-sm text-stone-300 hover:text-white">Staff</a>
+      {% elif current_user.role == 'waiter' %}
+        <a href="{{ url_for('orders.floor') }}" class="text-sm text-stone-300 hover:text-white">Floor</a>
+        <a href="{{ url_for('menu.view') }}" class="text-sm text-stone-300 hover:text-white">Menu</a>
+      
+      {% elif current_user.role == 'kitchen' %}
+      <a href="{{ url_for('kitchen.queue') }}" class="text-sm text-stone-300 hover:text-white">Queue</a>
+      <a href="{{ url_for('kitchen.menu') }}" class="text-sm text-stone-300 hover:text-white">Menu</a>
+      <a href="{{ url_for('kitchen.unavailable_list') }}" class="text-sm text-stone-300 hover:text-white">Unavailable</a>
+      {% endif %}
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-stone-300">{{ current_user.username }}</span>
+      <span class="text-xs bg-amber-600 rounded-full px-2 py-0.5">{{ current_user.role }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <button type="submit" class="text-sm text-stone-300 hover:text-white">Logout</button>
+      </form>
+    </div>
+  </div>
+</nav>

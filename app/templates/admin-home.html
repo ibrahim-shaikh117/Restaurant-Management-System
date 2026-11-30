@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Restaurant Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-stone-100">
+
+  <nav class="bg-stone-900 text-white">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <span class="font-bold">🍽️ Restaurant Manager</span>
+        <!-- ADD: link to admin home -->
+        <a href="#" class="text-sm text-white font-medium">Dashboard</a>
+        <!-- ADD: link to staff page (admin only) -->
+        <a href="#" class="text-sm text-stone-300 hover:text-white">Staff</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- ADD: logged-in username here -->
+        <span class="text-sm text-stone-300">admin</span>
+        <span class="text-xs bg-amber-600 rounded-full px-2 py-0.5">admin</span>
+        <!-- ADD: logout link -->
+        <a href="#" class="text-sm text-stone-300 hover:text-white">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 py-10">
+    <div class="bg-white rounded-2xl shadow p-10 text-center">
+      <div class="text-6xl mb-4">📊</div>
+      <!-- ADD: greet the user by full name here -->
+      <h1 class="text-2xl font-bold text-stone-800 mb-2">Welcome, Admin</h1>
+      <p class="text-stone-500">The dashboard is coming soon. For now, manage your staff from the Staff page.</p>
+    </div>
+  </main>
+
+</body>
+</html>

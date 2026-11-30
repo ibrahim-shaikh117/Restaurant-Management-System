@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suppliers | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-stone-800">Suppliers</h1>
+            <div class="text-right">
+                <p class="text-xs text-stone-500">Total you owe</p>
+                <p class="text-xl font-bold text-red-600">₹{{ "%.2f"|format(total_owed) }}</p>
+            </div>
+        </div>
+        {% include "_flash.html" %}
+
+        <section class="bg-white rounded-2xl shadow p-5">
+            <h2 class="font-semibold text-stone-800 mb-3">Add supplier</h2>
+            <form method="post" class="flex flex-wrap gap-3">
+                <input name="name" type="text" required placeholder="Name"
+                    class="flex-1 min-w-[10rem] rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input name="phone" type="text" placeholder="Phone"
+                    class="w-40 rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input name="supplies" type="text" placeholder="Supplies (Meat, Vegetables...)"
+                    class="flex-1 min-w-[10rem] rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <button type="submit"
+                    class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2 transition">Add</button>
+            </form>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow p-5">
+            <table class="w-full text-sm text-left">
+                <thead class="text-stone-500 border-b border-stone-200">
+                    <tr>
+                        <th class="py-2 font-medium">Name</th>
+                        <th class="py-2 font-medium">Supplies</th>
+                        <th class="py-2 font-medium text-right">Purchased</th>
+                        <th class="py-2 font-medium text-right">Paid</th>
+                        <th class="py-2 font-medium text-right">Balance</th>
+                        <th class="py-2"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    {% for s in suppliers %}
+                    <tr class="{% if not s.is_active %}bg-stone-50 text-stone-400{% endif %}">
+                        <td class="py-3 font-medium">
+                            <a href="{{ url_for('suppliers.detail', supplier_id=s.id) }}" class="hover:underline">{{
+                                s.name }}</a>
+                            {% if not s.is_active %}<span class="text-xs">(hidden)</span>{% endif %}
+                        </td>
+                        <td class="py-3">{{ s.supplies or '-' }}</td>
+                        <td class="py-3 text-right">₹{{ "%.2f"|format(s.purchased) }}</td>
+                        <td class="py-3 text-right">₹{{ "%.2f"|format(s.paid) }}</td>
+                        <td
+                            class="py-3 text-right font-semibold {% if s.balance > 0 %}text-red-600{% else %}text-green-700{% endif %}">
+                            ₹{{ "%.2f"|format(s.balance) }}
+                        </td>
+                        <td class="py-3 text-right">
+                            <form method="post" action="{{ url_for('suppliers.status', supplier_id=s.id) }}"
+                                class="inline">
+                                {% if s.is_active %}
+                                <input type="hidden" name="is_active" value="0">
+                                <button class="text-red-600 hover:text-red-800 font-medium">Hide</button>
+                                {% else %}
+                                <input type="hidden" name="is_active" value="1">
+                                <button class="text-green-600 hover:text-green-800 font-medium">Show</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-6 text-center text-stone-400">No suppliers yet. Add your first one
+                            above.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+
+</html>

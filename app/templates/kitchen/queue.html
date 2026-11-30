@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="8">
+    <title>Kitchen Queue | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-4xl mx-auto px-4 py-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-stone-800">Kitchen Queue</h1>
+            <span class="text-xs text-stone-400">Refreshes every 8 seconds</span>
+        </div>
+
+        {% include "_flash.html" %}
+
+        {% for i in queue %}
+        <div class="bg-white rounded-2xl shadow p-4 border-l-8
+                {% if i.status == 'cooking' %}border-amber-400{% else %}border-stone-300{% endif %}">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs text-stone-400">
+                        #{{ loop.index }} &middot; Table {{ i.table_number }} &middot;
+                        <span class="{% if i.wait_min >= 15 %}text-red-600 font-semibold{% endif %}">waiting {{
+                            i.wait_min }} min</span>
+                    </p>
+                    <p class="text-xl font-bold text-stone-800">{{ i.qty }} × {{ i.item_name }}</p>
+                    <span
+                        class="text-xs rounded-full px-2 py-0.5
+                {% if i.status == 'cooking' %}bg-amber-100 text-amber-700{% else %}bg-stone-200 text-stone-700{% endif %}">
+                        {{ i.status }}
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    {% if i.status == 'pending' %}
+                    <form method="post" action="{{ url_for('kitchen.item_status', order_item_id=i.id) }}">
+                        <input type="hidden" name="to" value="cooking">
+                        <button
+                            class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2 transition">Start
+                            cooking</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{{ url_for('kitchen.item_status', order_item_id=i.id) }}">
+                        <input type="hidden" name="to" value="ready">
+                        <button
+                            class="rounded-lg bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 transition">Ready</button>
+                    </form>
+                    {% endif %}
+
+                    <form method="post" action="{{ url_for('kitchen.set_unavailable', menu_item_id=i.menu_item_id) }}"
+                        onsubmit="return confirm('Mark this item unavailable? Pending orders for it will be cancelled.')">
+                        <button
+                            class="rounded-lg border border-red-300 text-red-600 hover:bg-red-50 font-semibold px-4 py-2 transition">Not
+                            available</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-white rounded-2xl shadow p-10 text-center">
+            <div class="text-5xl mb-2">🎉</div>
+            <p class="text-stone-500">The queue is empty. Nothing to cook right now.</p>
+        </div>
+        {% endfor %}
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Bill | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-2xl mx-auto px-4 py-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-stone-800">Create bill</h1>
+                <p class="text-sm text-stone-500">Table {{ order.table_number }} &middot; Order #{{ order.id }}</p>
+            </div>
+            <a href="{{ url_for('orders.open_list') }}" class="text-sm text-amber-700 hover:underline">← Open orders</a>
+        </div>
+
+        {% include "_flash.html" %}
+
+        {% if unserved %}
+        <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">
+            {{ unserved }} item(s) are not served yet. A bill can only be created when every item is served or
+            cancelled.
+        </div>
+        {% endif %}
+
+        <section class="bg-white rounded-2xl shadow p-5">
+            <ul class="divide-y divide-stone-100 text-sm">
+                {% for i in items %}
+                <li
+                    class="py-2 flex justify-between {% if i.status == 'cancelled' %}opacity-40 line-through{% endif %}">
+                    <span>{{ i.qty }} × {{ i.name }} <span class="text-xs text-stone-400">({{ i.status }})</span></span>
+                    <span>₹{{ "%.2f"|format(i.line_total) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="mt-3 pt-3 border-t border-stone-200 flex justify-between font-semibold">
+                <span>Subtotal</span>
+                <span>₹{{ "%.2f"|format(subtotal) }}</span>
+            </div>
+        </section>
+
+        <form method="post" class="bg-white rounded-2xl shadow p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="discount" class="block text-sm font-medium text-stone-700 mb-1">Discount (₹)</label>
+                    <input id="discount" name="discount" type="text" inputmode="decimal" value="0"
+                        class="w-full rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label for="tax_percent" class="block text-sm font-medium text-stone-700 mb-1">Tax (%)</label>
+                    <input id="tax_percent" name="tax_percent" type="text" inputmode="decimal"
+                        value="{{ '%g'|format(settings.default_tax_percent) }}"
+                        class="w-full rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+            </div>
+            <p class="text-xs text-stone-400">Tax is calculated on the subtotal after the discount.</p>
+
+            <button type="submit" {% if unserved %}disabled{% endif %} class="w-full rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 transition
+                     disabled:bg-stone-300 disabled:cursor-not-allowed">
+                Generate bill
+            </button>
+        </form>
+    </main>
+</body>
+
+</html>

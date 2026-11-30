@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bill #{{ bill.id }} | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100 print:bg-white">
+    <div class="print:hidden">{% include "_nav.html" %}</div>
+
+    <main class="max-w-sm mx-auto px-4 py-6 print:py-0 space-y-4">
+
+        <div class="print:hidden space-y-3">
+            <div class="flex items-center justify-between">
+                <a href="{{ url_for('billing.bills') }}" class="text-sm text-amber-700 hover:underline">← All bills</a>
+                <button onclick="window.print()"
+                    class="rounded-lg bg-stone-900 hover:bg-stone-700 text-white text-sm font-semibold px-4 py-2 transition">
+                    🖨️ Print
+                </button>
+            </div>
+            {% include "_flash.html" %}
+        </div>
+
+        <article class="bg-white rounded-2xl shadow print:shadow-none print:rounded-none p-6 text-sm text-stone-800">
+
+            <header class="text-center mb-4">
+                <h1 class="text-xl font-bold">{{ settings.restaurant_name }}</h1>
+                {% if settings.address %}<p class="text-xs text-stone-500">{{ settings.address }}</p>{% endif %}
+                {% if settings.phone %}<p class="text-xs text-stone-500">Phone: {{ settings.phone }}</p>{% endif %}
+            </header>
+
+            <div class="border-y border-dashed border-stone-300 py-2 mb-3 text-xs text-stone-600 space-y-0.5">
+                <p>Bill #{{ bill.id }} &middot; Table {{ bill.table_number }}</p>
+                <p>{{ bill.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+                {% if bill.waiter_name %}<p>Waiter: {{ bill.waiter_name }}</p>{% endif %}
+            </div>
+
+            <table class="w-full mb-3">
+                <thead class="text-xs text-stone-500 text-left">
+                    <tr>
+                        <th class="font-medium pb-1">Item</th>
+                        <th class="font-medium pb-1 text-right">Qty</th>
+                        <th class="font-medium pb-1 text-right">Rate</th>
+                        <th class="font-medium pb-1 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in lines %}
+                    <tr>
+                        <td class="py-0.5">{{ l.name }}</td>
+                        <td class="py-0.5 text-right">{{ l.qty }}</td>
+                        <td class="py-0.5 text-right">{{ "%.2f"|format(l.unit_price) }}</td>
+                        <td class="py-0.5 text-right">{{ "%.2f"|format(l.line_total) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="border-t border-dashed border-stone-300 pt-2 space-y-1">
+                <div class="flex justify-between"><span>Subtotal</span><span>₹{{ "%.2f"|format(bill.subtotal) }}</span>
+                </div>
+                {% if bill.discount > 0 %}
+                <div class="flex justify-between"><span>Discount</span><span>- ₹{{ "%.2f"|format(bill.discount)
+                        }}</span></div>
+                {% endif %}
+                <div class="flex justify-between"><span>Tax ({{ '%g'|format(bill.tax_percent) }}%)</span><span>₹{{
+                        "%.2f"|format(bill.tax_amount) }}</span></div>
+                <div class="flex justify-between text-lg font-bold border-t border-stone-300 pt-2 mt-2">
+                    <span>Total</span><span>₹{{ "%.2f"|format(bill.total) }}</span>
+                </div>
+            </div>
+
+            <p class="text-center text-xs mt-4 {% if bill.paid_at %}text-green-700{% else %}text-red-600{% endif %}">
+                {% if bill.paid_at %}
+                PAID ({{ bill.payment_method|upper }}) &middot; {{ bill.paid_at.strftime('%d %b, %I:%M %p') }}
+                {% else %}
+                PAYMENT PENDING
+                {% endif %}
+            </p>
+            <p class="text-center text-xs text-stone-400 mt-2">Thank you, visit again!</p>
+        </article>
+
+        {% if not bill.paid_at %}
+        <form method="post" action="{{ url_for('billing.pay_bill', bill_id=bill.id) }}"
+            class="print:hidden bg-white rounded-2xl shadow p-5 space-y-3">
+            <label for="payment_method" class="block text-sm font-medium text-stone-700">Payment method</label>
+            <select id="payment_method" name="payment_method" required
+                class="w-full rounded-lg border border-stone-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                {% for m in methods %}<option value="{{ m }}">{{ m|capitalize }}</option>{% endfor %}
+            </select>
+            <button type="submit"
+                class="w-full rounded-lg bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 transition">
+                Mark as paid
+            </button>
+        </form>
+        {% endif %}
+    </main>
+</body>
+
+</html>

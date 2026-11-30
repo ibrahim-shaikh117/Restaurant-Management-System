@@ -1,0 +1,10 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="rounded-lg border text-sm px-4 py-3
+      {% if category == 'success' %}bg-green-50 border-green-200 text-green-700
+      {% elif category == 'error' %}bg-red-50 border-red-200 text-red-700
+      {% else %}bg-amber-50 border-amber-200 text-amber-800{% endif %}">
+    {{ message }}
+</div>
+{% endfor %}
+{% endwith %}

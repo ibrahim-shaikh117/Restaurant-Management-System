@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bills | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-stone-800">Bills</h1>
+            <a href="{{ url_for('billing.settings') }}" class="text-sm text-amber-700 hover:underline">Restaurant
+                settings →</a>
+        </div>
+
+        {% include "_flash.html" %}
+
+        <form method="get" class="bg-white rounded-2xl shadow p-4 flex flex-wrap items-end gap-3">
+            <div>
+                <label for="from" class="block text-xs text-stone-500 mb-1">From</label>
+                <input id="from" name="from" type="date" value="{{ start.isoformat() }}"
+                    class="rounded-lg border border-stone-300 px-3 py-2">
+            </div>
+            <div>
+                <label for="to" class="block text-xs text-stone-500 mb-1">To</label>
+                <input id="to" name="to" type="date" value="{{ end.isoformat() }}"
+                    class="rounded-lg border border-stone-300 px-3 py-2">
+            </div>
+            <button
+                class="rounded-lg bg-stone-900 hover:bg-stone-700 text-white font-semibold px-4 py-2 transition">Filter</button>
+        </form>
+
+        <div class="grid grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl shadow p-4">
+                <p class="text-xs text-stone-500">Bills</p>
+                <p class="text-2xl font-bold text-stone-800">{{ summary.bill_count }}</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-4">
+                <p class="text-xs text-stone-500">Paid</p>
+                <p class="text-2xl font-bold text-green-700">₹{{ "%.2f"|format(summary.paid_total) }}</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-4">
+                <p class="text-xs text-stone-500">Unpaid</p>
+                <p class="text-2xl font-bold text-red-600">₹{{ "%.2f"|format(summary.unpaid_total) }}</p>
+            </div>
+        </div>
+
+        <section class="bg-white rounded-2xl shadow p-5">
+            {% if bills %}
+            <table class="w-full text-sm text-left">
+                <thead class="text-stone-500 border-b border-stone-200">
+                    <tr>
+                        <th class="py-2 font-medium">Bill</th>
+                        <th class="py-2 font-medium">Table</th>
+                        <th class="py-2 font-medium">Time</th>
+                        <th class="py-2 font-medium">Total</th>
+                        <th class="py-2 font-medium">Status</th>
+                        <th class="py-2"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    {% for b in bills %}
+                    <tr>
+                        <td class="py-3 font-medium text-stone-800">#{{ b.id }}</td>
+                        <td class="py-3 text-stone-600">{{ b.table_number }}</td>
+                        <td class="py-3 text-stone-500">{{ b.created_at.strftime('%d %b, %I:%M %p') }}</td>
+                        <td class="py-3 text-stone-800">₹{{ "%.2f"|format(b.total) }}</td>
+                        <td class="py-3">
+                            {% if b.paid_at %}
+                            <span class="bg-green-100 text-green-700 rounded-full px-2 py-0.5 text-xs">Paid ({{
+                                b.payment_method }})</span>
+                            {% else %}
+                            <span class="bg-red-100 text-red-700 rounded-full px-2 py-0.5 text-xs">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 text-right">
+                            <a href="{{ url_for('billing.view_bill', bill_id=b.id) }}"
+                                class="text-amber-700 hover:text-amber-900 font-medium">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-center text-stone-400 py-8">No bills in this date range.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not allowed | Restaurant Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100 flex items-center justify-center p-4">
+  <main class="bg-white rounded-2xl shadow p-10 text-center max-w-md w-full">
+    <div class="text-6xl mb-4">🚫</div>
+    <h1 class="text-2xl font-bold text-stone-800 mb-2">403: Not allowed</h1>
+    <p class="text-stone-500 mb-6">Your account does not have permission to open this page.</p>
+    <a href="{{ url_for('auth.login') }}"
+      class="inline-block rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2.5 transition">
+      Go back
+    </a>
+  </main>
+</body>
+
+</html>

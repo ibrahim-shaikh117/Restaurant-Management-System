@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="30">
+    <title>Dashboard | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+        <h1 class="text-2xl font-bold text-stone-800">Dashboard</h1>
+        {% include "_flash.html" %}
+
+        <!-- LIVE -->
+        <section>
+            <h2 class="text-sm font-semibold text-stone-500 uppercase tracking-wide mb-2">Right now</h2>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                <div class="bg-white rounded-2xl shadow p-4">
+                    <p class="text-xs text-stone-500">Open orders</p>
+                    <p class="text-2xl font-bold text-stone-800">{{ live.open_orders }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow p-4">
+                    <p class="text-xs text-stone-500">Pending</p>
+                    <p class="text-2xl font-bold text-stone-700">{{ live.pending }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow p-4">
+                    <p class="text-xs text-stone-500">Cooking</p>
+                    <p class="text-2xl font-bold text-amber-600">{{ live.cooking }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow p-4">
+                    <p class="text-xs text-stone-500">Ready to serve</p>
+                    <p class="text-2xl font-bold text-green-600">{{ live.ready }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow p-4">
+                    <p class="text-xs text-stone-500">Tables</p>
+                    <p class="text-2xl font-bold text-stone-800">{{ tables.occupied + tables.billing }}<span
+                            class="text-sm font-medium text-stone-400"> / {{ tables.total }} in use</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE ORDERS -->
+        <section class="bg-white rounded-2xl shadow p-5">
+            <h2 class="font-semibold text-stone-800 mb-3">Live orders</h2>
+            {% if live_orders %}
+            <table class="w-full text-sm text-left">
+                <thead class="text-stone-500 border-b border-stone-200">
+                    <tr>
+                        <th class="py-2 font-medium">Table</th>
+                        <th class="py-2 font-medium">Opened</th>
+                        <th class="py-2 font-medium">Pending</th>
+                        <th class="py-2 font-medium">Cooking</th>
+                        <th class="py-2 font-medium">Ready</th>
+                        <th class="py-2 font-medium">Served</th>
+                        <th class="py-2"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    {% for o in live_orders %}
+                    <tr>
+                        <td class="py-2 font-medium text-stone-800">{{ o.table_number }}</td>
+                        <td class="py-2 text-stone-500">{{ o.created_at.strftime('%I:%M %p') }}</td>
+                        <td class="py-2"><span class="rounded-full px-2 py-0.5 text-xs bg-stone-200 text-stone-700">{{
+                                o.pending }}</span></td>
+                        <td class="py-2"><span class="rounded-full px-2 py-0.5 text-xs bg-amber-100 text-amber-700">{{
+                                o.cooking }}</span></td>
+                        <td class="py-2"><span class="rounded-full px-2 py-0.5 text-xs bg-green-100 text-green-700">{{
+                                o.ready }}</span></td>
+                        <td class="py-2"><span class="rounded-full px-2 py-0.5 text-xs bg-blue-100 text-blue-700">{{
+                                o.served }}</span></td>
+                        <td class="py-2 text-right">
+                            <a href="{{ url_for('orders.order_page', order_id=o.id) }}"
+                                class="text-amber-700 hover:text-amber-900 font-medium">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-center text-stone-400 py-6">No open orders right now.</p>
+            {% endif %}
+        </section>
+
+        <!-- RANGE FILTER -->
+        <section class="bg-white rounded-2xl shadow p-4 flex flex-wrap items-end gap-3">
+            <form method="get" class="flex flex-wrap items-end gap-3">
+                <div>
+                    <label for="start" class="block text-xs text-stone-500 mb-1">From</label>
+                    <input id="start" name="start" type="date" value="{{ start.isoformat() }}"
+                        class="rounded-lg border border-stone-300 px-3 py-2">
+                </div>
+                <div>
+                    <label for="end" class="block text-xs text-stone-500 mb-1">To</label>
+                    <input id="end" name="end" type="date" value="{{ end.isoformat() }}"
+                        class="rounded-lg border border-stone-300 px-3 py-2">
+                </div>
+                <button
+                    class="rounded-lg bg-stone-900 hover:bg-stone-700 text-white font-semibold px-4 py-2 transition">Apply</button>
+            </form>
+            <div class="flex gap-2 ml-auto">
+                {% for label, a, b in presets %}
+                <a href="{{ url_for('dashboard.home', start=a.isoformat(), end=b.isoformat()) }}"
+                    class="rounded-lg border border-stone-300 hover:bg-stone-50 text-sm text-stone-600 px-3 py-2">{{
+                    label }}</a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- RANGE CARDS -->
+        <section class="grid grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl shadow p-4">
+                <p class="text-xs text-stone-500">Bills</p>
+                <p class="text-2xl font-bold text-stone-800">{{ summary.bill_count }}</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-4">
+                <p class="text-xs text-stone-500">Paid</p>
+                <p class="text-2xl font-bold text-green-700">₹{{ "%.2f"|format(summary.paid_total) }}</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-4">
+                <p class="text-xs text-stone-500">Unpaid</p>
+                <p class="text-2xl font-bold text-red-600">₹{{ "%.2f"|format(summary.unpaid_total) }}</p>
+            </div>
+        </section>
+
+                <!-- DAILY CHART -->
+                <section class="bg-white rounded-2xl shadow p-5">
+                    <h2 class="font-semibold text-stone-800 mb-3">Billed per day</h2>
+                    <div class="h-64"><canvas id="dailyChart" data-chart='{{ chart_daily|tojson }}'></canvas></div>
+                </section>
+                
+                <div class="grid lg:grid-cols-2 gap-6">
+                
+                    <div class="space-y-6">
+                
+                        <!-- TOP ITEMS (bars) -->
+                        <section class="bg-white rounded-2xl shadow p-5">
+                            <h2 class="font-semibold text-stone-800 mb-3">Top 5 items</h2>
+                            {% if top %}
+                            <ul class="space-y-2 text-sm">
+                                {% for i in top %}
+                                <li>
+                                    <div class="flex justify-between text-xs text-stone-500 mb-0.5">
+                                        <span class="text-stone-700 font-medium">{{ i.item_name }}
+                                            <span class="text-stone-400">× {{ i.qty_sold }}</span></span>
+                                        <span>₹{{ "%.2f"|format(i.revenue) }}</span>
+                                    </div>
+                                    <div class="h-2 rounded-full bg-stone-100">
+                                        <div class="h-2 rounded-full bg-green-500" style="width: {{ i.pct }}%"></div>
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="text-center text-stone-400 py-4">No billed items in this range.</p>
+                            {% endif %}
+                        </section>
+                
+                        <!-- BUSIEST HOUR -->
+                        <section class="bg-white rounded-2xl shadow p-5">
+                            <h2 class="font-semibold text-stone-800 mb-1">Busiest hour</h2>
+                            {% if busiest %}
+                            {% set h = busiest.hour %}
+                            <p class="text-2xl font-bold text-stone-800">
+                                {{ (h % 12) or 12 }}:00 {{ 'PM' if h >= 12 else 'AM' }}
+                            </p>
+                            <p class="text-sm text-stone-500">
+                                {{ busiest.bills }} bill{{ '' if busiest.bills == 1 else 's' }}
+                                &middot; ₹{{ "%.2f"|format(busiest.revenue) }}
+                            </p>
+                            {% else %}
+                            <p class="text-stone-400 py-2">No bills in this range.</p>
+                            {% endif %}
+                        </section>
+                
+                    </div>
+                
+                    <!-- CATEGORY DOUGHNUT -->
+                    <section class="bg-white rounded-2xl shadow p-5">
+                        <h2 class="font-semibold text-stone-800 mb-3">Revenue by category</h2>
+                        {% if categories %}
+                        <div class="h-64"><canvas id="categoryChart" data-chart='{{ chart_categories|tojson }}'></canvas></div>
+                        {% else %}
+                        <p class="text-center text-stone-400 py-10">No billed items in this range.</p>
+                        {% endif %}
+                    </section>
+                
+                </div>
+                
+                <p class="text-xs text-stone-400">
+                    Top items and categories use line amounts before discount and tax. The Paid and Unpaid cards use final
+                    bill totals, so they won't match exactly.
+                </p>
+                </main>
+                
+                <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+                <script>
+                    function rupee(v) {
+                        return '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    }
+
+                    // 1) Billed per day (line)
+                    var dailyEl = document.getElementById('dailyChart');
+                    var daily = JSON.parse(dailyEl.dataset.chart);
+
+                    new Chart(dailyEl, {
+                        type: 'line',
+                        data: {
+                            labels: daily.labels,
+                            datasets: [{
+                                label: 'Billed',
+                                data: daily.revenue,
+                                borderColor: '#d97706',
+                                backgroundColor: 'rgba(217, 119, 6, 0.15)',
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 4
+                            }]
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            return rupee(ctx.parsed.y) + '  (' + daily.bills[ctx.dataIndex] + ' bills)';
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: { beginAtZero: true, ticks: { callback: function (v) { return '₹' + v; } } }
+                            }
+                        }
+                    });
+
+                    // 2) Revenue by category (doughnut)
+                    var catEl = document.getElementById('categoryChart');
+                    if (catEl) {
+                        var cats = JSON.parse(catEl.dataset.chart);
+
+                        new Chart(catEl, {
+                            type: 'doughnut',
+                            data: {
+                                labels: cats.labels,
+                                datasets: [{
+                                    data: cats.revenue,
+                                    backgroundColor: ['#d97706', '#16a34a', '#2563eb', '#9333ea', '#dc2626', '#0891b2', '#65a30d', '#db2777']
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'right' },
+                                    tooltip: { callbacks: { label: function (ctx) { return ctx.label + ': ' + rupee(ctx.parsed); } } }
+                                }
+                            }
+                        });
+                    }
+                </script>
+                </body>
+                
+                </html>
+</body>
+
+</html>

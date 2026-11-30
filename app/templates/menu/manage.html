@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Menu | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+
+    {% include "_nav.html" %}
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-stone-800">Manage Menu</h1>
+            <a href="{{ url_for('menu.view') }}" class="text-sm text-amber-700 hover:underline">Preview waiter menu
+                →</a>
+        </div>
+
+        {% include "_flash.html" %}
+
+        <div class="grid md:grid-cols-3 gap-6">
+
+            <!-- LEFT: categories -->
+            <section class="md:col-span-1 bg-white rounded-2xl shadow p-5 space-y-4">
+                <h2 class="font-semibold text-stone-800">Categories</h2>
+
+                <form method="post" action="{{ url_for('menu.add_category') }}" class="space-y-3">
+                    <input name="name" type="text" required placeholder="e.g. Starter"
+                        class="w-full rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <div class="flex gap-2">
+                        <input name="sort_order" type="number" value="0" placeholder="Order"
+                            class="w-24 rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="submit"
+                            class="flex-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 transition">
+                            Add category
+                        </button>
+                    </div>
+                    <p class="text-xs text-stone-400">Lower order numbers appear first.</p>
+                </form>
+
+                <ul class="divide-y divide-stone-100 text-sm">
+                    {% for c in categories %}
+                    <li class="py-2 flex items-center justify-between">
+                        <span
+                            class="{% if c.is_active %}text-stone-800{% else %}text-stone-400 line-through{% endif %}">
+                            {{ c.name }} <span class="text-xs text-stone-400">#{{ c.sort_order }}</span>
+                        </span>
+                        <form method="post" action="{{ url_for('menu.category_status', category_id=c.id) }}">
+                            {% if c.is_active %}
+                            <input type="hidden" name="is_active" value="0">
+                            <button class="text-red-600 hover:text-red-800 font-medium">Hide</button>
+                            {% else %}
+                            <input type="hidden" name="is_active" value="1">
+                            <button class="text-green-600 hover:text-green-800 font-medium">Show</button>
+                            {% endif %}
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="py-4 text-center text-stone-400">No categories yet.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <!-- RIGHT: items -->
+            <div class="md:col-span-2 space-y-6">
+
+                <section class="bg-white rounded-2xl shadow p-5">
+                    <h2 class="font-semibold text-stone-800 mb-3">Add item</h2>
+                    <form method="post" action="{{ url_for('menu.add_item') }}" class="grid sm:grid-cols-4 gap-3">
+                        <input name="name" type="text" required placeholder="Item name"
+                            class="sm:col-span-2 rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <input name="price" type="text" inputmode="decimal" required placeholder="Price"
+                            class="rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <select name="category_id" required
+                            class="rounded-lg border border-stone-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Category…</option>
+                            {% for c in categories if c.is_active %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit"
+                            class="sm:col-span-4 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 transition">
+                            Add item
+                        </button>
+                    </form>
+                </section>
+
+                <section class="bg-white rounded-2xl shadow p-5">
+                    <form method="get" class="flex flex-wrap gap-3 mb-4">
+                        <input name="q" type="text" value="{{ q }}" placeholder="Search items…"
+                            class="flex-1 min-w-[10rem] rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <select name="category"
+                            class="rounded-lg border border-stone-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">All categories</option>
+                            {% for c in categories %}
+                            <option value="{{ c.id }}" {% if selected_category==c.id %}selected{% endif %}>{{ c.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit"
+                            class="rounded-lg bg-stone-900 hover:bg-stone-700 text-white font-semibold px-4 py-2 transition">Filter</button>
+                        <a href="{{ url_for('menu.manage') }}"
+                            class="px-3 py-2 text-sm text-stone-500 hover:text-stone-800">Reset</a>
+                    </form>
+
+                    {% if items %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-stone-500 border-b border-stone-200">
+                                <tr>
+                                    <th class="py-2 pr-4 font-medium">Item</th>
+                                    <th class="py-2 pr-4 font-medium">Category</th>
+                                    <th class="py-2 pr-4 font-medium">Price</th>
+                                    <th class="py-2 pr-4 font-medium">Status</th>
+                                    <th class="py-2 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100">
+                                {% for i in items %}
+                                <tr class="{% if not i.is_active %}bg-stone-50{% endif %}">
+                                    <td
+                                        class="py-3 pr-4 {% if i.is_active %}text-stone-800{% else %}text-stone-400{% endif %}">
+                                        {{ i.name }}</td>
+                                    <td class="py-3 pr-4 text-stone-500">{{ i.category_name }}</td>
+                                    <td class="py-3 pr-4 text-stone-700">₹{{ "%.2f"|format(i.price) }}</td>
+                                    <td class="py-3 pr-4 space-x-1">
+                                        {% if i.is_active %}
+                                        <span
+                                            class="bg-green-100 text-green-700 rounded-full px-2 py-0.5 text-xs">Shown</span>
+                                        {% else %}
+                                        <span
+                                            class="bg-stone-200 text-stone-600 rounded-full px-2 py-0.5 text-xs">Hidden</span>
+                                        {% endif %}
+                                        {% if not i.is_available %}
+                                        <span
+                                            class="bg-red-100 text-red-700 rounded-full px-2 py-0.5 text-xs">Unavailable</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-3 text-right whitespace-nowrap">
+                                        <a href="{{ url_for('menu.edit_item', item_id=i.id) }}"
+                                            class="text-amber-700 hover:text-amber-900 font-medium mr-3">Edit</a>
+                                        <form method="post" action="{{ url_for('menu.item_status', item_id=i.id) }}"
+                                            class="inline">
+                                            {% if i.is_active %}
+                                            <input type="hidden" name="is_active" value="0">
+                                            <button class="text-red-600 hover:text-red-800 font-medium">Hide</button>
+                                            {% else %}
+                                            <input type="hidden" name="is_active" value="1">
+                                            <button
+                                                class="text-green-600 hover:text-green-800 font-medium">Show</button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-stone-400 py-6">No items found.</p>
+                    {% endif %}
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tables | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+        <h1 class="text-2xl font-bold text-stone-800">Tables</h1>
+        {% include "_flash.html" %}
+
+        <section class="bg-white rounded-2xl shadow p-5">
+            <h2 class="font-semibold text-stone-800 mb-3">Add table</h2>
+            <form method="post" class="flex flex-wrap gap-3">
+                <input name="table_number" type="text" required placeholder="e.g. T1"
+                    class="flex-1 min-w-[8rem] rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input name="seats" type="number" min="1" required placeholder="Seats"
+                    class="w-28 rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <button type="submit"
+                    class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2 transition">Add</button>
+            </form>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow p-5">
+            <table class="w-full text-sm text-left">
+                <thead class="text-stone-500 border-b border-stone-200">
+                    <tr>
+                        <th class="py-2 font-medium">Table</th>
+                        <th class="py-2 font-medium">Seats</th>
+                        <th class="py-2 font-medium">Status</th>
+                        <th class="py-2 font-medium text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    {% for t in tables %}
+                    <tr class="{% if not t.is_active %}bg-stone-50 text-stone-400{% endif %}">
+                        <td class="py-3 font-medium">{{ t.table_number }}</td>
+                        <td class="py-3">{{ t.seats }}</td>
+                        <td class="py-3">
+                            {% if not t.is_active %}hidden{% else %}{{ t.status }}{% endif %}
+                        </td>
+                        <td class="py-3 text-right">
+                            {% if t.status == 'free' %}
+                            <form method="post" action="{{ url_for('orders.table_status', table_id=t.id) }}" class="inline">
+                                {% if t.is_active %}
+                                <input type="hidden" name="is_active" value="0">
+                                <button class="text-red-600 hover:text-red-800 font-medium">Hide</button>
+                                {% else %}
+                                <input type="hidden" name="is_active" value="1">
+                                <button class="text-green-600 hover:text-green-800 font-medium">Show</button>
+                                {% endif %}
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="py-6 text-center text-stone-400">No tables yet. Add T1 to start.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+
+</html>

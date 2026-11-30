@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings | Restaurant Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-stone-100">
+    {% include "_nav.html" %}
+
+    <main class="max-w-md mx-auto px-4 py-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-stone-800">Restaurant settings</h1>
+            <a href="{{ url_for('billing.bills') }}" class="text-sm text-amber-700 hover:underline">← Bills</a>
+        </div>
+
+        {% include "_flash.html" %}
+
+        <form method="post" class="bg-white rounded-2xl shadow p-6 space-y-4">
+            <div>
+                <label for="restaurant_name" class="block text-sm font-medium text-stone-700 mb-1">Restaurant
+                    name</label>
+                <input id="restaurant_name" name="restaurant_name" type="text" required
+                    value="{{ settings.restaurant_name }}"
+                    class="w-full rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+                <label for="address" class="block text-sm font-medium text-stone-700 mb-1">Address</label>
+                <input id="address" name="address" type="text" value="{{ settings.address or '' }}"
+                    class="w-full rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+                <label for="phone" class="block text-sm font-medium text-stone-700 mb-1">Phone</label>
+                <input id="phone" name="phone" type="text" value="{{ settings.phone or '' }}"
+                    class="w-full rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+                <label for="default_tax_percent" class="block text-sm font-medium text-stone-700 mb-1">Default tax
+                    (%)</label>
+                <input id="default_tax_percent" name="default_tax_percent" type="text" inputmode="decimal" required
+                    value="{{ '%g'|format(settings.default_tax_percent) }}"
+                    class="w-full rounded-lg border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <button type="submit"
+                class="w-full rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 transition">
+                Save settings
+            </button>
+        </form>
+    </main>
+</body>
+
+</html>
